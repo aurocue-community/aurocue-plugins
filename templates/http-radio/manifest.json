@@ -1,0 +1,25 @@
+{
+  "id": "example.radio",
+  "name": "示例 HTTP 电台源",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "wasm",
+  "entry": "plugin.wasm",
+  "capabilities": ["radio-source"],
+  "sourceAliases": ["example-radio"],
+  "permissions": {
+    "network": ["all.api.radio-browser.info", "mock.test"],
+    "kv": true,
+    "secrets": ["api_key"],
+    "playback": true,
+    "download": true
+  },
+  "configSchema": {
+    "properties": {
+      "baseUrl": { "type": "string", "title": "Base URL" },
+      "api_key": { "type": "string", "title": "API Key", "secret": true }
+    }
+  },
+  "ui": { "nav": [] },
+  "disclaimer": "本地示例插件：第三方演示用，只通过宿主 Host API 访问白名单内的 HTTP 与插件自己的 KV。"
+}
