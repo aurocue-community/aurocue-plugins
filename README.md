@@ -19,7 +19,8 @@ Aurocue 是全平台 AI 音乐播放器：说一句场景或心情，AI 替你�
 | 插件 | 类型 | 能做什么 | 版本 | 安装 |
 |---|---|---|---|---|
 | **Radio Browser 电台源** | 声明式电台源（JSON） | 搜索和播放全球公开直播电台，按名称、曲风、国家筛选，收藏与最近收听 | `v1.0.0` | [下载 radio-browser.radiosource.json](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.1.0/radio-browser.radiosource.json) · [说明](plugins/radio-browser/README.md) |
-| **Radio Browser 华语电台源** | 声明式电台源（JSON） | 基于同一公开目录筛选中国地区（`countrycode=CN`）的公开直播电台 | `v1.0.0` | [下载 radio-browser-zh.radiosource.json](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.1.0/radio-browser-zh.radiosource.json) · [说明](plugins/radio-browser-zh/README.md) |
+| **Radio Browser 华语电台源** | 声明式电台源（JSON） | 基于同一公开目录筛选中国地区（`countrycode=CN`）的公开直播电台 | `v1.0.0` | [下载 radio-browser-zh.radiosource.json](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.1.1/radio-browser-zh.radiosource.json) · [说明](plugins/radio-browser-zh/README.md) |
+| **轻量音源** | LX 自定义源脚本（JS） | QQ / 网易云 / 酷狗 / 酷我 的播放链接解析（`musicUrl`），多线路并发、缓存与冷却 | `v2.1.0` | [下载 light-source.js](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.2.0/light-source.js) · [说明](plugins/light-source/README.md) |
 
 更多插件欢迎社区继续提交。这里只列出仓库里已经写好、能按说明安装的东西；没有列出的平台或玩法，不代表有插件可用。
 
