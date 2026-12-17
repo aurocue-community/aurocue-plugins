@@ -190,7 +190,7 @@ pub fn open_auth(_input: String) -> FnResult<String> {
 }
 
 /// 宿主从应用内登录窗口读取的 Cookie（仅当插件被用户点击登录窗口登录后由宿主调用）。
-/// 只接受包含 MUSIC_U 的登录态，并保存到系统钥匙串；不写日志。
+/// 只接受包含 MUSIC_U 的登录态，并保存到宿主本机加密存储；不写日志。
 #[plugin_fn]
 pub fn import_cookie(input: String) -> FnResult<String> {
     let request = parse_input(&input).map_err(plugin_error)?;

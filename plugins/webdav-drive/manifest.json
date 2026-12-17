@@ -1,7 +1,7 @@
 {
   "id": "webdav-drive",
   "name": "WebDAV 云盘",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 1,
   "kind": "wasm",
   "entry": "plugin.wasm",
@@ -30,11 +30,11 @@
       "password": {
         "type": "string",
         "title": "密码 / 应用密码",
-        "description": "只保存到系统钥匙串，不写入 SQLite 或日志",
+        "description": "只保存到本机加密存储，不写入 SQLite 或日志",
         "secret": true
       }
     }
   },
   "ui": { "nav": [] },
-  "disclaimer": "社区第三方非官方插件：连接你自己提供的 WebDAV 服务（如 NAS 或网盘 WebDAV），只读取并同步你账号下自己可访问的音频文件；密码保存在系统钥匙串，播放/下载由宿主校验并代理，不绕过服务条款或登录限制。"
+  "disclaimer": "社区第三方非官方插件：连接你自己提供的 WebDAV 服务（如 NAS 或网盘 WebDAV），只读取并同步你账号下自己可访问的音频文件；密码保存在本机加密存储，播放/下载由宿主校验并代理，不绕过服务条款或登录限制。"
 }

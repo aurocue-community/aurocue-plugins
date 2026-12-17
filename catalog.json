@@ -61,16 +61,16 @@
       "name": "WebDAV 云盘",
       "type": "wasm-package",
       "category": "cloud",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "连接你自己的 WebDAV 服务，递归扫描并索引同步远程音频，按需经宿主播放/下载。",
       "author": "aurocue-community",
       "source": "community",
       "homepage": "https://github.com/aurocue-community/aurocue-plugins/tree/main/plugins/webdav-drive",
       "downloadUrl": "https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/webdav-drive.aurora-plugin",
-      "sha256": "944b07b0d05ca3cda1448d8d1ccfbdb69548971961e3205692bbc842db6965a0",
+      "sha256": "f2163249067e42a6d3ef0cae7157e2a653f30485709c0571fdf6c123389e8021",
       "permissions": [
         "网络：任意公网主机（宿主仍拦截内网/回环）",
-        "密钥：password 存系统钥匙串",
+        "密钥：password 存本机加密存储",
         "播放/下载：由宿主校验并代理"
       ],
       "requires": [
@@ -82,17 +82,17 @@
       "name": "网易云歌单同步（社区）",
       "type": "wasm-package",
       "category": "playlist",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "description": "在应用内登录窗口登录网易云后，同步「我喜欢的音乐」等歌单的曲目元数据到本地歌单 / 待寻找；不读取音频地址、不下载音频。",
       "author": "aurocue-community",
       "source": "community",
       "homepage": "https://github.com/aurocue-community/aurocue-plugins/tree/main/plugins/netease-playlist",
       "downloadUrl": "https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/netease-playlist.aurora-plugin",
-      "sha256": "314d9dc31d38078aae50a90e2a5bdf205ed88df9f29e8a8c557dff3353f7a202",
+      "sha256": "b7583a92d40a1865047d7774b24bad7b833e4bff1739fa75fef0205e2dba4641",
       "permissions": [
         "网络：music.163.com 白名单",
         "KV：保存一次性扫码 key",
-        "密钥：session_cookie 存系统钥匙串",
+        "密钥：session_cookie 存本机加密存储",
         "不读取音频地址、不下载音频"
       ],
       "requires": [
