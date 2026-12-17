@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "id": "community.radio-browser-zh",
+  "name": "Radio Browser 华语电台",
+  "version": "1.0.0",
+  "description": "社区维护的公开华语电台目录：基于 Radio Browser 公共接口筛选中国地区公开直播电台；导入并启用后才会联网。",
+  "attribution": {
+    "label": "Radio Browser",
+    "homepage": "https://www.radio-browser.info/",
+    "terms": "https://www.radio-browser.info/"
+  },
+  "request": {
+    "baseUrl": "https://all.api.radio-browser.info",
+    "method": "GET",
+    "path": "/json/stations/search",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "timeoutMs": 10000,
+    "query": {
+      "name": "{query}",
+      "tag": "{genre}",
+      "countrycode": "CN",
+      "limit": "{limit}",
+      "order": "clickcount",
+      "reverse": "true",
+      "hidebroken": "true",
+      "lastcheckok": "1"
+    }
+  },
+  "auth": {
+    "type": "none"
+  },
+  "response": {
+    "items": "$",
+    "id": "$.stationuuid",
+    "name": "$.name",
+    "url": "$.url_resolved",
+    "favicon": "$.favicon",
+    "tags": "$.tags",
+    "country": "$.country",
+    "countryCode": "$.countrycode",
+    "language": "$.language",
+    "codec": "$.codec",
+    "bitrate": {
+      "path": "$.bitrate",
+      "default": 0,
+      "as": "number"
+    },
+    "clickCount": {
+      "path": "$.clickcount",
+      "default": 0,
+      "as": "number"
+    },
+    "homepage": "$.homepage",
+    "lastCheckOk": {
+      "path": "$.lastcheckok",
+      "default": 1,
+      "as": "boolean"
+    }
+  },
+  "filters": {
+    "genres": [
+      {
+        "key": "jazz",
+        "label": "爵士",
+        "value": "jazz"
+      },
+      {
+        "key": "classical",
+        "label": "古典",
+        "value": "classical"
+      },
+      {
+        "key": "electronic",
+        "label": "电子",
+        "value": "electronic"
+      },
+      {
+        "key": "rock",
+        "label": "摇滚",
+        "value": "rock"
+      },
+      {
+        "key": "pop",
+        "label": "流行",
+        "value": "pop"
+      },
+      {
+        "key": "ambient",
+        "label": "氛围",
+        "value": "ambient"
+      },
+      {
+        "key": "folk",
+        "label": "民谣",
+        "value": "folk"
+      },
+      {
+        "key": "hiphop",
+        "label": "嘻哈",
+        "value": "hip hop"
+      },
+      {
+        "key": "blues",
+        "label": "蓝调",
+        "value": "blues"
+      },
+      {
+        "key": "soul",
+        "label": "灵魂",
+        "value": "soul"
+      },
+      {
+        "key": "funk",
+        "label": "放克",
+        "value": "funk"
+      },
+      {
+        "key": "reggae",
+        "label": "雷鬼",
+        "value": "reggae"
+      },
+      {
+        "key": "country",
+        "label": "乡村",
+        "value": "country"
+      },
+      {
+        "key": "metal",
+        "label": "金属",
+        "value": "metal"
+      },
+      {
+        "key": "indie",
+        "label": "独立",
+        "value": "indie"
+      },
+      {
+        "key": "lounge",
+        "label": "Lounge",
+        "value": "lounge"
+      },
+      {
+        "key": "oldies",
+        "label": "怀旧",
+        "value": "oldies"
+      },
+      {
+        "key": "piano",
+        "label": "钢琴",
+        "value": "piano"
+      },
+      {
+        "key": "news",
+        "label": "新闻",
+        "value": "news"
+      }
+    ]
+  },
+  "stream": {
+    "allowHttp": true
+  }
+}

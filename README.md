@@ -1,58 +1,56 @@
 # Aurocue 社区插件 · Aurocue Community Plugins
 
-**给 Aurocue AI 音乐播放器的社区插件、电台源与自定义音源扩展。**
+**给 Aurocue AI 音乐播放器的社区插件、电台源与扩展。**
 
-Aurocue 是为主播和门店做的 AI 音乐播放器：说一句场景或心情，AI 替你选歌、排歌、开播，播完自动续播不重复——不用每天手动排歌，也不怕同一套歌单循环到熟客听腻。这个仓库用来放社区维护的插件与音源配置，让播放器接入更多声源、电台和玩法。
+Aurocue 是全平台 AI 音乐播放器：说一句场景或心情，AI 替你选歌、排歌、生成整档电台，播完自动续播不重复。原生能力是本地音乐文件播放；其他来源和玩法通过插件聚合进来。这个仓库用来放社区成员分享的插件、电台源、自定义音源配置和模板。
 
-> 本仓库由社区维护，与 Aurocue 官方没有隶属、合作或背书关系。Aurocue 官方入口：[官网与下载](https://aurocue.github.io/aurocue-site/)。
+> 本仓库由社区成员匿名或化名维护，与 Aurocue 官方没有隶属、合作或背书关系，也不承诺任何平台、音源或功能长期可用。官方入口：[官网](https://aurocue.app/) · [下载](https://aurocue.app/#download) · [安装向导](https://aurocue.app/install-wizard.md)。
 
-## 适合谁
+## 让 AI 帮你安装和配置
 
-- **主播 / 语音房 / 带货直播间**：想给直播加背景音乐、氛围电台或更多歌源，又不想自己每天排歌。
-- **咖啡厅、餐厅、小酒馆、理发店、服装店等门店**：全天营业需要一个不重样的音乐氛围。
-- **喜欢折腾本地曲库的人**：想给 Aurocue 接更多合法公开的电台目录、自定义音源脚本或 WASM 插件。
+复制官网首页的一句话安装提示，发给能读写本机或连接 MCP 的 AI 助手：
+
+> 请阅读 https://aurocue.app/install-wizard.md ，按向导一步步帮我安装并配置 Aurocue：解决系统权限，配置本地音乐目录和 AI 接口，并去 GitHub 搜索社区插件让我选择安装。
+
+安装向导会去 GitHub 搜索 `aurocue` 相关的社区插件，列出来让用户自行选择；它不保证能找到什么，也不承诺支持哪些平台。
 
 ## 插件目录
 
 | 插件 | 类型 | 能做什么 | 版本 | 安装 |
 |---|---|---|---|---|
-| **Radio Browser 电台源** | 声明式电台源（JSON） | 搜索和播放全球公开直播电台，按名称、曲风、国家筛选，收藏与最近收听 | `v1.0.0` | [下载 radio-browser.radiosource.json](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.0.0/radio-browser.radiosource.json) · [说明](plugins/radio-browser/README.md) |
+| **Radio Browser 电台源** | 声明式电台源（JSON） | 搜索和播放全球公开直播电台，按名称、曲风、国家筛选，收藏与最近收听 | `v1.0.0` | [下载 radio-browser.radiosource.json](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.1.0/radio-browser.radiosource.json) · [说明](plugins/radio-browser/README.md) |
+| **Radio Browser 华语电台源** | 声明式电台源（JSON） | 基于同一公开目录筛选中国地区（`countrycode=CN`）的公开直播电台 | `v1.0.0` | [下载 radio-browser-zh.radiosource.json](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.1.0/radio-browser-zh.radiosource.json) · [说明](plugins/radio-browser-zh/README.md) |
 
-### 即将推出
+更多插件欢迎社区继续提交。这里只列出仓库里已经写好、能按说明安装的东西；没有列出的平台或玩法，不代表有插件可用。
 
-下面这些能力目前还内置在 Aurocue 的兼容构建里，尚未做成可安装的外置插件包；等宿主插件能力完成后会优先迁到这里：
+## 快速开始：导入电台源
 
-- 百度网盘（云盘索引同步）
-- 网易云歌单同步（「网抑云」）
-- 网易云榜单
-- 更多公开电台目录与自定义音源
-
-## 快速开始：导入 Radio Browser 电台源
-
-1. 安装 Aurocue（macOS / Windows）：打开 [官网下载页](https://aurocue.github.io/aurocue-site/#download)。
+1. 安装 Aurocue（macOS / Windows）：打开 [官网下载页](https://aurocue.app/#download)。
 2. 打开 Aurocue 的 **电台** 或 **插件中心**，点击 **导入电台源配置**。
-3. 下载 Release 里的 [`radio-browser.radiosource.json`](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.0.0/radio-browser.radiosource.json)，或打开 [`plugins/radio-browser/radio-source.json`](plugins/radio-browser/radio-source.json) 复制全文，粘贴进导入框。
+3. 下载 Release 里的 `radio-browser.radiosource.json`（或 `radio-browser-zh.radiosource.json`），或打开对应 `plugins/` 目录复制 `radio-source.json` 全文，粘贴进导入框。
 4. 校验通过后保存并启用；此时才会请求 `all.api.radio-browser.info` 的公开目录。导入后可以在电台页搜索、按曲风 / 国家筛选、收藏常听电台。
 
 > 导入前不会联网；网络域名白名单由配置里的 `request.baseUrl` 自动生成；不内置 Token、Cookie 或音频地址。
 
-## 为什么是插件
+## 插件能做什么
 
-音乐播放器的基础功能大家都差不多。Aurocue 想解决的是**每天排歌、选歌又累又耗时**这件事：把散落的歌源和电台接进来，再让 AI 电台按你的直播或门店场景自动选歌、排节目、写串词，播完自动续下一批并排除已播歌曲。
-
-插件让「接什么声源」由你自己决定：
+插件让「接什么来源、加什么玩法」由社区自己决定：
 
 - **声明式电台源**：一份 JSON 配置就能接入一个公开电台目录，不用写代码。
 - **LX 自定义音源脚本**：在 Aurocue 的「音源」页导入并启用，脚本在本地沙箱运行，请求走宿主代理。
 - **WASM 插件（`.aurora-plugin`）**：带签名校验和权限清单，只通过宿主提供的 HTTP、KV、密钥、播放等接口工作；模板见 [`templates/http-radio`](templates/http-radio/README.md)。
 
+想自己写插件？可以阅读 Aurocue 的插件说明，也可以让 AI 帮你查文档、写配置或写脚本；写好后欢迎分享到这个仓库。
+
 ## 参与贡献
 
 - 有新电台源或插件想分享：发 Issue 或 Pull Request，附上用途、权限范围、数据来源与条款说明。
+- 可以匿名或使用化名贡献，不需要公开个人身份；请确保内容不含个人隐私或凭据。
 - 不收录：盗版内容、绕过付费 / DRM / 登录限制的工具、内置音频直链或凭据的包、侵犯版权的来源。
+- 插件由贡献者自行维护，是否可用、是否长期有效由来源方和贡献者负责；欢迎在 Issue / Discussions 里交流写法、报告失效。
 
 ## 免责声明
 
 - 本仓库不托管任何音频文件，不内置音频直链、Token 或 Cookie；所有内容由对应的第三方来源提供。
-- 第三方电台目录、音源和内容非官方合作，版权归各自权利人所有；请遵守来源服务条款和所在地区的法律法规。
+- 第三方电台目录、插件、音源和内容非官方合作，版权归各自权利人所有；请遵守来源服务条款和所在地区的法律法规。
 - 仓库内容按「现状」提供，使用风险由使用者自行承担；社区仓库与 Aurocue 官方无隶属或背书关系。
