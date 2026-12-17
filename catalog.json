@@ -98,6 +98,42 @@
       "requires": [
         "网易云音乐账号扫码登录"
       ]
+    },
+    {
+      "id": "kuwo-search",
+      "name": "酷我音乐",
+      "type": "wasm-package",
+      "category": "metadata",
+      "version": "1.0.0",
+      "description": "酷我音乐公开搜索元数据插件：只返回曲名/歌手/专辑/时长/封面 URL，不含音频地址；播放交给用户导入的 LX 音源脚本（kw）。",
+      "author": "aurocue-community",
+      "source": "community",
+      "homepage": "https://github.com/aurocue-community/aurocue-plugins/tree/main/plugins/kuwo-search",
+      "downloadUrl": "https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/kuwo-search.aurora-plugin",
+      "sha256": "c97018c6e5da8315f2c4e422029a63fcd27ff69d234ac6a78bddb8c46be883b6",
+      "permissions": [
+        "网络：仅 search.kuwo.cn",
+        "只读搜索元数据，不含音频直链；播放需用户导入并启用 kw 音源脚本"
+      ],
+      "requires": []
+    },
+    {
+      "id": "netease-search",
+      "name": "网易云音乐",
+      "type": "wasm-package",
+      "category": "metadata",
+      "version": "1.0.0",
+      "description": "网易云音乐公开搜索元数据插件：只返回曲名/歌手/专辑/时长/封面 URL，不含音频地址；播放交给用户导入的 LX 音源脚本（wy）。",
+      "author": "aurocue-community",
+      "source": "community",
+      "homepage": "https://github.com/aurocue-community/aurocue-plugins/tree/main/plugins/netease-search",
+      "downloadUrl": "https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/netease-search.aurora-plugin",
+      "sha256": "cd845a539ff5fc2ad42ac9ac8acf71044a8b36bb05f575d801e49874e7132531",
+      "permissions": [
+        "网络：仅 music.163.com",
+        "只读搜索元数据，不含音频直链；播放需用户导入并启用 wy 音源脚本"
+      ],
+      "requires": []
     }
   ]
 }
