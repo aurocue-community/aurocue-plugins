@@ -10,7 +10,7 @@ Aurocue 是全平台 AI 音乐播放器：说一句场景或心情，AI 替你�
 
 复制官网首页的一句话安装提示，发给能读写本机或连接 MCP 的 AI 助手：
 
-> 请阅读 https://aurocue.app/install-wizard.md ，按向导一步步帮我安装并配置 Aurocue：解决系统权限，配置本地音乐目录和 AI 接口，并去 GitHub 搜索社区插件让我选择安装。
+> 请按 https://aurocue.app/install-wizard.md 里的安装流程执行。
 
 安装向导会去 GitHub 搜索 `aurocue` 相关的社区插件，列出来让用户自行选择；它不保证能找到什么，也不承诺支持哪些平台。
 
