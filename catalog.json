@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-17",
+  "plugins": [
+    {
+      "id": "community.radio-browser",
+      "name": "Radio Browser 电台源",
+      "type": "radio-source",
+      "category": "radio",
+      "version": "1.0.0",
+      "description": "社区维护的公开电台目录：按名称、曲风、国家搜索全球公开直播电台；安装启用后才会联网请求目录。",
+      "author": "aurocue-community",
+      "source": "community",
+      "homepage": "https://github.com/aurocue-community/aurocue-plugins/tree/main/plugins/radio-browser",
+      "downloadUrl": "https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.1.0/radio-browser.radiosource.json",
+      "sha256": "26a8410ee3bf2d8a134cbefdc21dd6eb065648b312d3af287839836c5f5e0a98",
+      "permissions": [
+        "网络：仅 all.api.radio-browser.info",
+        "只读公开电台目录，不含 Token / Cookie / 音频直链"
+      ],
+      "requires": []
+    },
+    {
+      "id": "community.radio-browser-zh",
+      "name": "Radio Browser 华语电台",
+      "type": "radio-source",
+      "category": "radio",
+      "version": "1.0.0",
+      "description": "基于同一公开目录筛选中国地区（countrycode=CN）的公开直播电台，适合直接听华语广播。",
+      "author": "aurocue-community",
+      "source": "community",
+      "homepage": "https://github.com/aurocue-community/aurocue-plugins/tree/main/plugins/radio-browser-zh",
+      "downloadUrl": "https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.1.0/radio-browser-zh.radiosource.json",
+      "sha256": "476a2a0b833a980acdc0285fe8ae840fcbb8f1a798e30f1f74099ced6014ce50",
+      "permissions": [
+        "网络：仅 all.api.radio-browser.info",
+        "只读公开电台目录，不含 Token / Cookie / 音频直链"
+      ],
+      "requires": []
+    },
+    {
+      "id": "audius-search",
+      "name": "Audius 社区搜索",
+      "type": "wasm-package",
+      "category": "metadata",
+      "version": "1.0.0",
+      "description": "搜索 Audius 公开曲目元数据；播放由宿主校验并代理音频流，搜索响应不含音频直链。",
+      "author": "aurocue-community",
+      "source": "community",
+      "homepage": "https://github.com/aurocue-community/aurocue-plugins/tree/main/plugins/audius-search",
+      "downloadUrl": "https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/audius-search.aurora-plugin",
+      "sha256": "0c9b629d7b126cd1576fdd939d70f0feb327696d40d2b54e1bfa2b815a6912b8",
+      "permissions": [
+        "网络：Audius 公开 API 与内容节点白名单",
+        "播放解析：只返回 StreamSpec，由宿主校验并代理"
+      ],
+      "requires": []
+    },
+    {
+      "id": "webdav-drive",
+      "name": "WebDAV 云盘",
+      "type": "wasm-package",
+      "category": "cloud",
+      "version": "1.0.0",
+      "description": "连接你自己的 WebDAV 服务，递归扫描并索引同步远程音频，按需经宿主播放/下载。",
+      "author": "aurocue-community",
+      "source": "community",
+      "homepage": "https://github.com/aurocue-community/aurocue-plugins/tree/main/plugins/webdav-drive",
+      "downloadUrl": "https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/webdav-drive.aurora-plugin",
+      "sha256": "944b07b0d05ca3cda1448d8d1ccfbdb69548971961e3205692bbc842db6965a0",
+      "permissions": [
+        "网络：任意公网主机（宿主仍拦截内网/回环）",
+        "密钥：password 存系统钥匙串",
+        "播放/下载：由宿主校验并代理"
+      ],
+      "requires": [
+        "公网可访问的 WebDAV 服务器（如 NAS / Nextcloud）"
+      ]
+    },
+    {
+      "id": "netease-playlist",
+      "name": "网易云歌单同步（社区）",
+      "type": "wasm-package",
+      "category": "playlist",
+      "version": "1.0.1",
+      "description": "扫码登录后同步「我喜欢的音乐」等歌单的曲目元数据到本地歌单 / 待寻找；不读取音频地址、不下载音频。",
+      "author": "aurocue-community",
+      "source": "community",
+      "homepage": "https://github.com/aurocue-community/aurocue-plugins/tree/main/plugins/netease-playlist",
+      "downloadUrl": "https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/netease-playlist.aurora-plugin",
+      "sha256": "640e8f5af19f77983b90549f796eadf46c1124fa954037fe19266fe24c208967",
+      "permissions": [
+        "网络：music.163.com 白名单",
+        "KV：保存一次性扫码 key",
+        "密钥：session_cookie 存系统钥匙串",
+        "不读取音频地址、不下载音频"
+      ],
+      "requires": [
+        "网易云音乐账号扫码登录"
+      ]
+    }
+  ]
+}

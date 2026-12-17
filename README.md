@@ -16,6 +16,8 @@ Aurocue 是全平台 AI 音乐播放器：说一句场景或心情，AI 替你�
 
 ## 插件目录
 
+仓库根目录的 [`catalog.json`](catalog.json) 是 Aurocue 应用内「搜索插件」读取的社区目录索引（同时发布在 `https://aurocue.app/plugins/catalog.json`）；每个条目包含名称、类型、版本、说明、权限摘要、Release 下载地址与 sha256。Aurocue 安装前会重新校验 sha256，WASM 包还会校验签名与权限清单。
+
 | 插件 | 类型 | 能做什么 | 版本 | 安装 |
 |---|---|---|---|---|
 | **Radio Browser 电台源** | 声明式电台源（JSON） | 搜索和播放全球公开直播电台，按名称、曲风、国家筛选，收藏与最近收听 | `v1.0.0` | [下载 radio-browser.radiosource.json](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.1.0/radio-browser.radiosource.json) · [说明](plugins/radio-browser/README.md) |
