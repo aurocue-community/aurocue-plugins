@@ -1,0 +1,21 @@
+{
+  "id": "lx-source",
+  "name": "LX 音源插件",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "wasm",
+  "entry": "plugin.wasm",
+  "capabilities": ["source-converter"],
+  "sourceFormats": ["lx"],
+  "sourceAliases": [],
+  "permissions": {
+    "network": [],
+    "kv": false,
+    "secrets": [],
+    "playback": false,
+    "download": false
+  },
+  "configSchema": { "properties": {} },
+  "ui": { "nav": [] },
+  "disclaimer": "社区第三方非官方插件：声明并校验 LX 格式音源脚本（/** @name ... */ 头部），启用后宿主才允许导入和启用 LX 格式音源。LX 脚本仍在宿主沙箱运行；接口与可用性不保证长期有效。"
+}
