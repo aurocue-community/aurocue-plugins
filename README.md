@@ -21,16 +21,19 @@ Aurocue 是全平台 AI 音乐播放器：说一句场景或心情，AI 替你�
 | **Radio Browser 电台源** | 声明式电台源（JSON） | 搜索和播放全球公开直播电台，按名称、曲风、国家筛选，收藏与最近收听 | `v1.0.0` | [下载 radio-browser.radiosource.json](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.1.0/radio-browser.radiosource.json) · [说明](plugins/radio-browser/README.md) |
 | **Radio Browser 华语电台源** | 声明式电台源（JSON） | 基于同一公开目录筛选中国地区（`countrycode=CN`）的公开直播电台 | `v1.0.0` | [下载 radio-browser-zh.radiosource.json](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.1.0/radio-browser-zh.radiosource.json) · [说明](plugins/radio-browser-zh/README.md) |
 | **轻量音源** | LX 自定义源脚本（JS） | QQ / 网易云 / 酷狗 / 酷我 的播放链接解析（`musicUrl`），多线路并发、缓存与冷却 | `v2.1.0` | [下载 light-source.js](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.2.0/light-source.js) · [说明](plugins/light-source/README.md) |
+| **Audius 社区搜索** | WASM `.aurora-plugin`（音乐平台搜索/播放） | 搜索 Audius 公开曲目元数据；播放由宿主校验并代理音频流，不返回音频直链 | `v1.0.0` | [下载 audius-search.aurora-plugin](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/audius-search.aurora-plugin) · [说明](plugins/audius-search/README.md) |
+| **WebDAV 云盘** | WASM `.aurora-plugin`（云盘） | 连接你自己的 WebDAV 服务，递归扫描/索引同步远程音频，按需经宿主播放/下载 | `v1.0.0` | [下载 webdav-drive.aurora-plugin](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/webdav-drive.aurora-plugin) · [说明](plugins/webdav-drive/README.md) |
+| **网易云歌单同步（社区）** | WASM `.aurora-plugin`（歌单同步） | 扫码登录后同步「我喜欢的音乐」等歌单的曲目元数据到本地歌单 / 待寻找，不读取音频地址 | `v1.0.0` | [下载 netease-playlist.aurora-plugin](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/netease-playlist.aurora-plugin) · [说明](plugins/netease-playlist/README.md) |
 
 更多插件欢迎社区继续提交。这里只列出仓库里已经写好、能按说明安装的东西；没有列出的平台或玩法，不代表有插件可用。
 
 ## 当前 Aurocue 0.3.0 能直接安装的类型
 
 - **声明式电台源 JSON**：在电台页或插件中心粘贴导入，校验后自动启用。
-- **LX 自定义源脚本 JS**：在音源页粘贴导入并启用；当前脚本只做播放链接解析（`musicUrl`），搜索/元数据与云盘/歌单同步这类外部插件能力还需要 Aurocue 宿主的后续运行时支持。
-- **WASM `.aurora-plugin`**：插件中心支持带签名校验的包；开发模板见 [`templates/http-radio`](templates/http-radio/README.md)。
+- **LX 自定义源脚本 JS**：在音源页粘贴导入并启用；当前脚本只做播放链接解析（`musicUrl`）。
+- **WASM `.aurora-plugin`**：插件中心支持带签名校验的包；可用于 `metadata-provider`（元数据搜索 + 宿主播放解析）、`cloud-drive`（云盘）、`playlist-sync`（歌单同步）与 `resolver`；开发模板见 [`templates/http-radio`](templates/http-radio/README.md)。
 
-云盘（如百度网盘）与网易云歌单同步目前仍属于 Aurocue 应用内的可选实现，尚未外置成可安装的社区插件包；等宿主插件运行时支持后再在本仓库发布。
+三个社区 WASM 插件使用同一把社区自签名公钥（公钥指纹 `sha256:333b1599adfd97abe87485e39dab43931f29a9a0e1d04e19113ca87669ce21b8`），Aurocue 会显示为「第三方未验证」；安装前请在插件中心核对来源、权限与指纹，只安装你信任的插件。
 
 ## 快速开始：导入电台源
 
@@ -50,6 +53,20 @@ Aurocue 是全平台 AI 音乐播放器：说一句场景或心情，AI 替你�
 - **WASM 插件（`.aurora-plugin`）**：带签名校验和权限清单，只通过宿主提供的 HTTP、KV、密钥、播放等接口工作；模板见 [`templates/http-radio`](templates/http-radio/README.md)。
 
 想自己写插件？可以阅读 Aurocue 的插件说明，也可以让 AI 帮你查文档、写配置或写脚本；写好后欢迎分享到这个仓库。
+
+## 构建与发布 WASM 插件
+
+`plugins/<id>/` 下是 Extism PDK Rust 源码与 `manifest.json`；本地构建并打签名包：
+
+```bash
+AURORA_REPO=/path/to/aurora \
+PLUGIN_SIGNING_SEED_HEX="$(openssl rand -hex 32)" \
+scripts/build-plugin.sh audius-search dist/
+```
+
+- `PLUGIN_SIGNING_SEED_HEX` 是 64 位十六进制 Ed25519 签名种子，**不要提交到仓库**；同一把社区密钥用于给当前三个发布包签名（公钥指纹见上）。
+- 构建产物在 `dist/<id>.aurora-plugin`；把包与同版本 Release 说明一起发布到本仓库 Releases。
+- 包内的 `README.md` 来源文件在 `plugins/<id>/README.md`，会随包写入。
 
 ## 参与贡献
 

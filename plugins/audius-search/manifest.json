@@ -1,0 +1,30 @@
+{
+  "id": "audius-search",
+  "name": "Audius 社区搜索",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "wasm",
+  "entry": "plugin.wasm",
+  "capabilities": ["metadata-provider"],
+  "sourceAliases": [],
+  "permissions": {
+    "network": [
+      "api.audius.co",
+      "*.audius.co",
+      "*.audiusindex.org",
+      "*.figment.io",
+      "*.monophonic.digital",
+      "*.open-audio-validator.com",
+      "*.altego.net",
+      "*.rickyrombo.com",
+      "*.cloudflarestorage.com"
+    ],
+    "kv": false,
+    "secrets": [],
+    "playback": true,
+    "download": false
+  },
+  "configSchema": { "properties": {} },
+  "ui": { "nav": [] },
+  "disclaimer": "社区第三方非官方插件：只检索 Audius 公开 API 的曲目元数据，播放时由宿主校验域名白名单并代理音频流；不绕过付费/会员/DRM，不保证 Audius 及其内容节点长期可用。"
+}
