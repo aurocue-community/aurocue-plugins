@@ -309,16 +309,12 @@ pub fn auth_status(_input: String) -> FnResult<String> {
         }
         801 | 802 => Ok(json!({
             "loggedIn": false,
-            "message": format!(
-                "请在浏览器打开 {LOGIN_URL_PREFIX}{unikey} ，用网易云音乐 App 扫码（等待确认），完成后点「刷新状态」"
-            )
+            "message": "登录窗口已打开；请在窗口中用网易云音乐 App 扫码（等待确认），完成后点「刷新状态」"
         })
         .to_string()),
         _ => Ok(json!({
             "loggedIn": false,
-            "message": format!(
-                "请在浏览器打开 {LOGIN_URL_PREFIX}{unikey} 用网易云音乐 App 扫码登录后点「刷新状态」"
-            )
+            "message": "请在登录窗口中用网易云音乐 App 扫码，完成后点「刷新状态」"
         })
         .to_string()),
     }
