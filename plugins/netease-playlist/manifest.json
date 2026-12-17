@@ -1,7 +1,7 @@
 {
   "id": "netease-playlist",
   "name": "网易云歌单同步（社区）",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 1,
   "kind": "wasm",
   "entry": "plugin.wasm",
@@ -14,7 +14,16 @@
     "playback": false,
     "download": false
   },
-  "configSchema": { "properties": {} },
+  "configSchema": {
+    "properties": {
+      "apiBase": {
+        "type": "string",
+        "title": "API 地址（高级）",
+        "description": "默认 https://music.163.com；仅在需要镜像/调试时修改，网络白名单仍只允许 music.163.com",
+        "default": "https://music.163.com"
+      }
+    }
+  },
   "ui": { "nav": [] },
   "disclaimer": "社区第三方非官方插件：只读取你自己账号下歌单与曲目元数据（歌名/歌手/专辑/封面/时长），不读取音频地址，不下载音频；登录态只保存在系统钥匙串，不绕过会员/付费/DRM 或登录限制，接口与可用性不保证长期有效。"
 }

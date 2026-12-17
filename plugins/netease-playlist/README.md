@@ -22,7 +22,7 @@
 ## 安装与登录
 
 1. 从 [Release v1.3.0](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/netease-playlist.aurora-plugin) 下载 `netease-playlist.aurora-plugin`。
-2. 在 Aurocue **插件中心 → 导入插件包** 核对权限与公钥指纹（`sha256:333b1599adfd97abe87485e39dab43931f29a9a0e1d04e19113ca87669ce21b8`），确认安装并启用。
+2. 在 Aurocue **插件中心 → 导入插件包** 核对权限与公钥指纹（`sha256:333b1599adfd97abe87485e39dab43931f29a9a0e1d04e19113ca87669ce21b8`），确认安装并启用。默认 API 地址为 `https://music.163.com`；插件配置里的 `API 地址（高级）` 仅用于镜像/调试，网络白名单仍只允许 `music.163.com`。
 3. 音乐库 → 歌单 →「从插件同步…」→ 点「打开登录窗口」。
 4. 复制/打开状态里给出的 `https://music.163.com/login?codekey=...` 链接，用网易云音乐 App 扫码确认；回到 Aurocue 点「刷新状态」。
 5. 选择远程歌单（含「我喜欢的音乐」）→ 预览 →「同步到本地歌单」。

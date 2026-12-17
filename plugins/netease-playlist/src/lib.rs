@@ -35,6 +35,19 @@ fn call_host(api: &str, params: Value) -> Result<Value, String> {
     Err(format!("{code}: {message}"))
 }
 
+fn api_base() -> String {
+    let value = call_host("config.get", json!({ "key": "apiBase" }))
+        .ok()
+        .and_then(|value| value.as_str().map(str::to_string))
+        .unwrap_or_default();
+    let trimmed = value.trim().trim_end_matches('/');
+    if trimmed.is_empty() {
+        "https://music.163.com".to_string()
+    } else {
+        trimmed.to_string()
+    }
+}
+
 fn parse_input(input: &str) -> Result<Value, String> {
     serde_json::from_str::<Value>(if input.trim().is_empty() { "{}" } else { input })
         .map_err(|_| "输入必须是 JSON".to_string())
@@ -136,7 +149,7 @@ fn api_post_form(url: &str, body: &str) -> Result<Value, String> {
 }
 
 fn fetch_account(cookie: &str) -> Result<Option<(String, String)>, String> {
-    let value = api_get("https://music.163.com/api/nuser/account/get", Some(cookie))?;
+    let value = api_get(&format!("{}/api/nuser/account/get", api_base()), Some(cookie))?;
     let code = value.get("code").and_then(Value::as_u64).unwrap_or(200);
     if code != 200 {
         return Ok(None);
@@ -194,7 +207,7 @@ pub fn ping(_input: String) -> FnResult<String> {
 
 #[plugin_fn]
 pub fn open_auth(_input: String) -> FnResult<String> {
-    let value = api_post_form("https://music.163.com/api/login/qrcode/unikey", "type=1")
+    let value = api_post_form(&format!("{}/api/login/qrcode/unikey", api_base()), "type=1")
         .map_err(|error| plugin_error(message_without_code(&error)))?;
     let unikey = value
         .get("unikey")
@@ -248,7 +261,7 @@ pub fn auth_status(_input: String) -> FnResult<String> {
         .to_string());
     };
     let body = format!("key={}&type=1", percent_encode(&unikey));
-    let value = match api_post_form("https://music.163.com/api/login/qrcode/client/login", &body) {
+    let value = match api_post_form(&format!("{}/api/login/qrcode/client/login", api_base()), &body) {
         Ok(value) => value,
         Err(error) => {
             return Ok(json!({
@@ -319,7 +332,8 @@ pub fn list_playlists(_input: String) -> FnResult<String> {
         fetch_account(&cookie).map_err(|error| plugin_error(message_without_code(&error)))?
         .ok_or_else(|| plugin_error("auth_required: 登录态已失效，请重新扫码登录"))?;
     let url = format!(
-        "https://music.163.com/api/user/playlist?uid={}&limit=1000&offset=0",
+        "{}/api/user/playlist?uid={}&limit=1000&offset=0",
+        api_base(),
         percent_encode(&uid)
     );
     let value = api_get(&url, Some(&cookie))
@@ -434,7 +448,8 @@ fn fetch_songs_by_ids(cookie: &str, ids: &[String]) -> Result<Vec<Value>, String
                 .join(",")
         );
         let url = format!(
-            "https://music.163.com/api/song/detail?ids={}",
+            "{}/api/song/detail?ids={}",
+            api_base(),
             percent_encode(&joined)
         );
         let value = api_get(&url, Some(cookie))?;
@@ -462,7 +477,8 @@ pub fn fetch_playlist(input: String) -> FnResult<String> {
     let cookie = stored_cookie()
         .ok_or_else(|| plugin_error("auth_required: 请先完成网易云扫码登录"))?;
     let url = format!(
-        "https://music.163.com/api/playlist/detail?id={}",
+        "{}/api/playlist/detail?id={}",
+        api_base(),
         percent_encode(&playlist_id)
     );
     let value = api_get(&url, Some(&cookie)).map_err(|error| plugin_error(message_without_code(&error)))?;
