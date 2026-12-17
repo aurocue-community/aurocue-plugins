@@ -1,0 +1,20 @@
+{
+  "id": "listenbrainz-charts",
+  "name": "ListenBrainz 榜单",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "wasm",
+  "entry": "plugin.wasm",
+  "capabilities": ["chart-provider"],
+  "sourceAliases": [],
+  "permissions": {
+    "network": ["api.listenbrainz.org"],
+    "kv": false,
+    "secrets": [],
+    "playback": false,
+    "download": false
+  },
+  "configSchema": { "properties": {} },
+  "ui": { "nav": [] },
+  "disclaimer": "社区第三方非官方插件：读取 ListenBrainz 公开全站收听统计（周/月/年/全时段）作为榜单元数据，只展示排名并匹配本地曲库，不提供试听或音频地址。"
+}

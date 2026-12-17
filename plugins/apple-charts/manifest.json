@@ -1,0 +1,20 @@
+{
+  "id": "apple-charts",
+  "name": "Apple Music 榜单",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "wasm",
+  "entry": "plugin.wasm",
+  "capabilities": ["chart-provider"],
+  "sourceAliases": [],
+  "permissions": {
+    "network": ["rss.marketingtools.apple.com"],
+    "kv": false,
+    "secrets": [],
+    "playback": false,
+    "download": false
+  },
+  "configSchema": { "properties": {} },
+  "ui": { "nav": [] },
+  "disclaimer": "社区第三方非官方插件：读取 Apple Music 公开 RSS 榜单（中国/美国/英国/日本每日榜）的排名元数据，只展示排名并匹配本地曲库，不提供试听或音频地址。"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "lrclib",
+  "name": "LRCLIB 歌词",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "wasm",
+  "entry": "plugin.wasm",
+  "capabilities": ["metadata-provider"],
+  "metadataCapabilities": ["lyrics"],
+  "sourceAliases": [],
+  "permissions": {
+    "network": ["lrclib.net"],
+    "kv": false,
+    "secrets": [],
+    "playback": false,
+    "download": false
+  },
+  "configSchema": { "properties": {} },
+  "ui": { "nav": [] },
+  "disclaimer": "社区第三方非官方插件：从 LRCLIB 公开歌词库按歌名/歌手/专辑/时长匹配歌词，只返回歌词文本，不包含音频地址或登录凭据。"
+}
