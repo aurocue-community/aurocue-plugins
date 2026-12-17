@@ -109,6 +109,27 @@ fn api_get(url: &str, cookie: Option<&str>) -> Result<Value, String> {
         .map_err(|_| "netease_parse_error: 网易云响应不是合法 JSON".to_string())
 }
 
+fn api_post_form(url: &str, cookie: &str, body: &str) -> Result<Value, String> {
+    let headers = json!({
+        "Referer": "https://music.163.com/",
+        "Accept": "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Cookie": cookie,
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    });
+    let response = call_host(
+        "http.request",
+        json!({ "method": "POST", "url": url, "headers": headers, "body": body, "timeoutMs": 4000 }),
+    )?;
+    let status = response.get("status").and_then(Value::as_u64).unwrap_or(0);
+    if !(200..300).contains(&status) {
+        return Err(format!("netease_http_error: 网易云接口返回 HTTP {status}"));
+    }
+    let response_body = response.get("body").and_then(Value::as_str).unwrap_or("{}");
+    serde_json::from_str::<Value>(response_body)
+        .map_err(|_| "netease_parse_error: 网易云响应不是合法 JSON".to_string())
+}
+
 fn fetch_account(cookie: &str) -> Result<Option<(String, String)>, String> {
     let value = api_get(&format!("{}/api/nuser/account/get", api_base()), Some(cookie))?;
     let code = value.get("code").and_then(Value::as_u64).unwrap_or(200);
@@ -331,22 +352,24 @@ fn parse_song(song: &Value) -> Option<Value> {
 
 fn fetch_songs_by_ids(cookie: &str, ids: &[String]) -> Result<Vec<Value>, String> {
     let mut entries = Vec::new();
-    for chunk in ids.chunks(200) {
-        let joined = format!(
+    for chunk in ids.chunks(300) {
+        let ids_json = format!(
             "[{}]",
             chunk
                 .iter()
-                .map(|id| percent_encode(id))
+                .map(|id| format!("{{\"id\":{id}}}"))
                 .collect::<Vec<_>>()
                 .join(",")
         );
-        let url = format!(
-            "{}/api/song/detail?ids={}",
-            api_base(),
-            percent_encode(&joined)
-        );
-        let value = api_get(&url, Some(cookie))?;
-        for song in value.get("songs").and_then(Value::as_array).cloned().unwrap_or_default() {
+        let body = format!("c={}", percent_encode(&ids_json));
+        let url = format!("{}/api/v3/song/detail", api_base());
+        let value = api_post_form(&url, cookie, &body)?;
+        for song in value
+            .get("songs")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+        {
             if let Some(entry) = parse_song(&song) {
                 entries.push(entry);
             }
@@ -370,13 +393,14 @@ pub fn fetch_playlist(input: String) -> FnResult<String> {
     let cookie = stored_cookie()
         .ok_or_else(|| plugin_error("auth_required: 请先完成网易云扫码登录"))?;
     let url = format!(
-        "{}/api/playlist/detail?id={}",
+        "{}/api/v6/playlist/detail?id={}",
         api_base(),
         percent_encode(&playlist_id)
     );
     let value = api_get(&url, Some(&cookie)).map_err(|error| plugin_error(message_without_code(&error)))?;
     let playlist = value
         .get("playlist")
+        .or_else(|| value.get("result"))
         .cloned()
         .ok_or_else(|| plugin_error("netease_parse_error: 远程歌单不存在或接口返回异常"))?;
     let name = playlist.get("name").and_then(Value::as_str).unwrap_or("").trim().to_string();
@@ -402,9 +426,8 @@ pub fn fetch_playlist(input: String) -> FnResult<String> {
         })
         .unwrap_or_default();
     if !track_ids.is_empty() {
-        if let Ok(fetched) = fetch_songs_by_ids(&cookie, &track_ids) {
-            entries = fetched;
-        }
+        entries = fetch_songs_by_ids(&cookie, &track_ids)
+            .map_err(|error| plugin_error(message_without_code(&error)))?;
     }
     if entries.is_empty() {
         if let Some(tracks) = playlist.get("tracks").and_then(Value::as_array) {
