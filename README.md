@@ -25,7 +25,7 @@ Aurocue 是全平台 AI 音乐播放器：说一句场景或心情，AI 替你�
 | **轻量音源** | LX 自定义源脚本（JS） | QQ / 网易云 / 酷狗 / 酷我 的播放链接解析（`musicUrl`），多线路并发、缓存与冷却 | `v2.1.0` | [下载 light-source.js](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.2.0/light-source.js) · [说明](plugins/light-source/README.md) |
 | **Audius 社区搜索** | WASM `.aurora-plugin`（音乐平台搜索/播放） | 搜索 Audius 公开曲目元数据；播放由宿主校验并代理音频流，不返回音频直链 | `v1.0.0` | [下载 audius-search.aurora-plugin](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/audius-search.aurora-plugin) · [说明](plugins/audius-search/README.md) |
 | **WebDAV 云盘** | WASM `.aurora-plugin`（云盘） | 连接你自己的 WebDAV 服务，递归扫描/索引同步远程音频，按需经宿主播放/下载 | `v1.0.0` | [下载 webdav-drive.aurora-plugin](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/webdav-drive.aurora-plugin) · [说明](plugins/webdav-drive/README.md) |
-| **网易云歌单同步（社区）** | WASM `.aurora-plugin`（歌单同步） | 扫码登录后同步「我喜欢的音乐」等歌单的曲目元数据到本地歌单 / 待寻找，不读取音频地址 | `v1.0.2` | [下载 netease-playlist.aurora-plugin](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/netease-playlist.aurora-plugin) · [说明](plugins/netease-playlist/README.md) |
+| **网易云歌单同步（社区）** | WASM `.aurora-plugin`（歌单同步） | 在应用内登录窗口登录后同步「我喜欢的音乐」等歌单的曲目元数据到本地歌单 / 待寻找，不读取音频地址 | `v1.0.3` | [下载 netease-playlist.aurora-plugin](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/netease-playlist.aurora-plugin) · [说明](plugins/netease-playlist/README.md) |
 
 更多插件欢迎社区继续提交。这里只列出仓库里已经写好、能按说明安装的东西；没有列出的平台或玩法，不代表有插件可用。
 

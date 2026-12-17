@@ -10,7 +10,6 @@ extern "ExtismHost" {
     fn aurora_call(input: String) -> String;
 }
 
-const LOGIN_URL_PREFIX: &str = "https://music.163.com/login?codekey=";
 const COOKIE_SECRET_KEY: &str = "session_cookie";
 
 fn call_raw(api: &str, params: Value) -> Result<Value, String> {
@@ -88,24 +87,6 @@ fn delete_cookie() {
     let _ = call_host("secret.delete", json!({ "key": COOKIE_SECRET_KEY }));
 }
 
-fn pending_unikey() -> Option<String> {
-    call_host("kv.get", json!({ "key": "qr_unikey" }))
-        .ok()
-        .and_then(|value| value.as_str().map(str::to_string))
-        .filter(|value| !value.trim().is_empty())
-}
-
-fn set_pending_unikey(unikey: &str) {
-    let _ = call_host(
-        "kv.set",
-        json!({ "key": "qr_unikey", "value": unikey }),
-    );
-}
-
-fn clear_pending_unikey() {
-    let _ = call_host("kv.delete", json!({ "key": "qr_unikey" }));
-}
-
 fn api_get(url: &str, cookie: Option<&str>) -> Result<Value, String> {
     let mut headers = json!({
         "Referer": "https://music.163.com/",
@@ -125,26 +106,6 @@ fn api_get(url: &str, cookie: Option<&str>) -> Result<Value, String> {
     }
     let body = response.get("body").and_then(Value::as_str).unwrap_or("{}");
     serde_json::from_str::<Value>(body)
-        .map_err(|_| "netease_parse_error: 网易云响应不是合法 JSON".to_string())
-}
-
-fn api_post_form(url: &str, body: &str) -> Result<Value, String> {
-    let headers = json!({
-        "Referer": "https://music.163.com/",
-        "Accept": "application/json",
-        "Content-Type": "application/x-www-form-urlencoded",
-        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-    });
-    let response = call_host(
-        "http.request",
-        json!({ "method": "POST", "url": url, "headers": headers, "body": body, "timeoutMs": 4000 }),
-    )?;
-    let status = response.get("status").and_then(Value::as_u64).unwrap_or(0);
-    if !(200..300).contains(&status) {
-        return Err(format!("netease_http_error: 网易云接口返回 HTTP {status}"));
-    }
-    let response_body = response.get("body").and_then(Value::as_str).unwrap_or("{}");
-    serde_json::from_str::<Value>(response_body)
         .map_err(|_| "netease_parse_error: 网易云响应不是合法 JSON".to_string())
 }
 
@@ -183,16 +144,6 @@ fn fetch_account(cookie: &str) -> Result<Option<(String, String)>, String> {
     Ok(Some((uid, nickname)))
 }
 
-fn extract_cookie(value: &Value) -> Option<String> {
-    if let Some(cookie) = value.get("cookie").and_then(Value::as_str) {
-        let trimmed = cookie.trim();
-        if trimmed.contains("MUSIC_U=") {
-            return Some(trimmed.to_string());
-        }
-    }
-    None
-}
-
 fn message_without_code(error: &str) -> String {
     error
         .split_once(": ")
@@ -207,26 +158,32 @@ pub fn ping(_input: String) -> FnResult<String> {
 
 #[plugin_fn]
 pub fn open_auth(_input: String) -> FnResult<String> {
-    let value = api_post_form(&format!("{}/api/login/qrcode/unikey", api_base()), "type=1")
-        .map_err(|error| plugin_error(message_without_code(&error)))?;
-    let unikey = value
-        .get("unikey")
-        .and_then(Value::as_str)
-        .unwrap_or("")
-        .trim()
-        .to_string();
-    if unikey.is_empty() {
-        return Err(plugin_error("登录二维码生成失败，请稍后重试"));
-    }
-    set_pending_unikey(&unikey);
     let _ = call_host(
         "log.write",
         json!({
             "level": "info",
-            "message": format!("请用网易云音乐 App 扫码登录：{LOGIN_URL_PREFIX}{unikey}")
+            "message": "已打开网易云登录窗口；在窗口里登录后点「刷新状态」"
         }),
     );
-    Ok(json!({ "loginUrl": format!("{LOGIN_URL_PREFIX}{unikey}") }).to_string())
+    Ok(json!({ "loginUrl": "https://music.163.com/" }).to_string())
+}
+
+/// 宿主从应用内登录窗口读取的 Cookie（仅当插件被用户点击登录窗口登录后由宿主调用）。
+/// 只接受包含 MUSIC_U 的登录态，并保存到系统钥匙串；不写日志。
+#[plugin_fn]
+pub fn import_cookie(input: String) -> FnResult<String> {
+    let request = parse_input(&input).map_err(plugin_error)?;
+    let cookie = request
+        .get("cookie")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim();
+    if cookie.is_empty() || !cookie.contains("MUSIC_U=") || cookie.len() > 8192 {
+        return Ok("{}".into());
+    }
+    save_cookie(cookie);
+    let _ = call_host("kv.delete", json!({ "key": "qr_unikey" }));
+    Ok("{}".into())
 }
 
 #[plugin_fn]
@@ -253,80 +210,20 @@ pub fn auth_status(_input: String) -> FnResult<String> {
             }
         }
     }
-    let Some(unikey) = pending_unikey() else {
-        return Ok(json!({
-            "loggedIn": false,
-            "message": "点击「打开登录窗口」生成网易云扫码登录链接"
-        })
-        .to_string());
-    };
-    let body = format!("key={}&type=1", percent_encode(&unikey));
-    let value = match api_post_form(&format!("{}/api/login/qrcode/client/login", api_base()), &body) {
-        Ok(value) => value,
-        Err(error) => {
-            return Ok(json!({
-                "loggedIn": false,
-                "message": message_without_code(&error)
-            })
-            .to_string());
-        }
-    };
-    let code = value.get("code").and_then(Value::as_u64).unwrap_or(0);
-    match code {
-        803 => {
-            let Some(cookie) = extract_cookie(&value) else {
-                clear_pending_unikey();
-                return Ok(json!({
-                    "loggedIn": false,
-                    "message": "扫码已确认但未取到登录态，请重新打开登录窗口后再扫码"
-                })
-                .to_string());
-            };
-            save_cookie(&cookie);
-            clear_pending_unikey();
-            match fetch_account(&cookie) {
-                Ok(Some((_uid, nickname))) => Ok(json!({
-                    "loggedIn": true,
-                    "accountName": if nickname.is_empty() { "已登录网易云".to_string() } else { nickname },
-                    "message": null
-                })
-                .to_string()),
-                _ => Ok(json!({
-                    "loggedIn": true,
-                    "accountName": "已登录网易云",
-                    "message": null
-                })
-                .to_string()),
-            }
-        }
-        800 => {
-            clear_pending_unikey();
-            Ok(json!({
-                "loggedIn": false,
-                "message": "登录二维码已过期，请重新点击「打开登录窗口」"
-            })
-            .to_string())
-        }
-        801 | 802 => Ok(json!({
-            "loggedIn": false,
-            "message": "登录窗口已打开；请在窗口中用网易云音乐 App 扫码（等待确认），完成后点「刷新状态」"
-        })
-        .to_string()),
-        _ => Ok(json!({
-            "loggedIn": false,
-            "message": "请在登录窗口中用网易云音乐 App 扫码，完成后点「刷新状态」"
-        })
-        .to_string()),
-    }
+    Ok(json!({
+        "loggedIn": false,
+        "message": "点击「打开登录窗口」，在窗口里登录网易云后点「刷新状态」"
+    })
+    .to_string())
 }
 
 #[plugin_fn]
 pub fn list_playlists(_input: String) -> FnResult<String> {
     let cookie = stored_cookie()
-        .ok_or_else(|| plugin_error("auth_required: 请先打开登录链接完成网易云扫码登录"))?;
+        .ok_or_else(|| plugin_error("auth_required: 请先打开登录窗口并完成网易云登录"))?;
     let (uid, _nickname) =
         fetch_account(&cookie).map_err(|error| plugin_error(message_without_code(&error)))?
-        .ok_or_else(|| plugin_error("auth_required: 登录态已失效，请重新扫码登录"))?;
+        .ok_or_else(|| plugin_error("auth_required: 登录态已失效，请重新打开登录窗口登录"))?;
     let url = format!(
         "{}/api/user/playlist?uid={}&limit=1000&offset=0",
         api_base(),
