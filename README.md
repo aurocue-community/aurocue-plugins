@@ -36,11 +36,11 @@ Aurocue 是全平台 AI 音乐播放器：说一句场景或心情，AI 替你�
 
 更多插件欢迎社区继续提交。这里只列出仓库里已经写好、能按说明安装的东西；没有列出的平台或玩法，不代表有插件可用。
 
-## 当前 Aurocue 0.3.0 能直接安装的类型
+## 当前 Aurocue 0.4.1 能直接安装的类型
 
 - **声明式电台源 JSON**：在电台页或插件中心粘贴导入，校验后自动启用。
 - **LX 自定义源脚本 JS**：在音源页粘贴导入并启用；当前脚本只做播放链接解析（`musicUrl`）。
-- **WASM `.aurora-plugin`**：插件中心支持带签名校验的包；可用于 `metadata-provider`（元数据搜索 + 宿主播放解析）、`cloud-drive`（云盘）、`playlist-sync`（歌单同步）与 `resolver`；开发模板见 [`templates/http-radio`](templates/http-radio/README.md)。
+- **WASM `.aurora-plugin`**：插件中心支持带签名校验的包；可用于 `metadata-provider`（元数据搜索 + 宿主播放解析）、`cloud-drive`（云盘，支持应用内登录窗口与白名单 Cookie 同步）、`playlist-sync`（歌单同步）与 `resolver`；开发模板见 [`templates/http-radio`](templates/http-radio/README.md)。
 
 社区 WASM 插件使用同一把社区自签名公钥（公钥指纹 `sha256:333b1599adfd97abe87485e39dab43931f29a9a0e1d04e19113ca87669ce21b8`），Aurocue 会显示为「第三方未验证」；安装前请在插件中心核对来源、权限与指纹，只安装你信任的插件。
 
