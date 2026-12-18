@@ -30,6 +30,7 @@ Aurocue 是全平台 AI 音乐播放器：说一句场景或心情，AI 替你�
 | **酷我音乐（社区搜索）** | WASM `.aurora-plugin`（元数据搜索） | 只检索酷我公开搜索元数据；播放交给用户导入的 `kw` LX 音源脚本 | `v1.0.0` | [下载 kuwo-search.aurora-plugin](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/kuwo-search.aurora-plugin) · [说明](plugins/kuwo-search/README.md) |
 | **网易云音乐（社区搜索）** | WASM `.aurora-plugin`（元数据搜索） | 只检索网易云公开搜索元数据；播放交给用户导入的 `wy` LX 音源脚本 | `v1.0.0` | [下载 netease-search.aurora-plugin](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/netease-search.aurora-plugin) · [说明](plugins/netease-search/README.md) |
 | **Audius 社区搜索** | WASM `.aurora-plugin`（音乐平台搜索/播放） | 搜索 Audius 公开曲目元数据；播放由宿主校验并代理音频流，不返回音频直链 | `v1.0.0` | [下载 audius-search.aurora-plugin](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/audius-search.aurora-plugin) · [说明](plugins/audius-search/README.md) |
+| **百度网盘音乐（社区）** | WASM `.aurora-plugin`（云盘） | 通过应用内登录窗口由用户自己登录百度网盘（无需申请 API 应用），同步自己网盘目录里的音频到曲库，播放/下载由宿主代理与缓存 | `v1.0.0` | [下载 baidu-drive.aurora-plugin](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.4.0/baidu-drive.aurora-plugin) · [说明](plugins/baidu-drive/README.md) |
 | **WebDAV 云盘** | WASM `.aurora-plugin`（云盘） | 连接你自己的 WebDAV 服务，递归扫描/索引同步远程音频，按需经宿主播放/下载 | `v1.0.1` | [下载 webdav-drive.aurora-plugin](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/webdav-drive.aurora-plugin) · [说明](plugins/webdav-drive/README.md) |
 | **网易云歌单同步（社区）** | WASM `.aurora-plugin`（歌单同步） | 在应用内登录窗口登录后同步「我喜欢的音乐」等歌单的曲目元数据到本地歌单 / 待寻找，不读取音频地址 | `v1.0.5` | [下载 netease-playlist.aurora-plugin](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/netease-playlist.aurora-plugin) · [说明](plugins/netease-playlist/README.md) |
 
@@ -41,7 +42,7 @@ Aurocue 是全平台 AI 音乐播放器：说一句场景或心情，AI 替你�
 - **LX 自定义源脚本 JS**：在音源页粘贴导入并启用；当前脚本只做播放链接解析（`musicUrl`）。
 - **WASM `.aurora-plugin`**：插件中心支持带签名校验的包；可用于 `metadata-provider`（元数据搜索 + 宿主播放解析）、`cloud-drive`（云盘）、`playlist-sync`（歌单同步）与 `resolver`；开发模板见 [`templates/http-radio`](templates/http-radio/README.md)。
 
-三个社区 WASM 插件使用同一把社区自签名公钥（公钥指纹 `sha256:333b1599adfd97abe87485e39dab43931f29a9a0e1d04e19113ca87669ce21b8`），Aurocue 会显示为「第三方未验证」；安装前请在插件中心核对来源、权限与指纹，只安装你信任的插件。
+社区 WASM 插件使用同一把社区自签名公钥（公钥指纹 `sha256:333b1599adfd97abe87485e39dab43931f29a9a0e1d04e19113ca87669ce21b8`），Aurocue 会显示为「第三方未验证」；安装前请在插件中心核对来源、权限与指纹，只安装你信任的插件。
 
 ## 快速开始：导入电台源
 
