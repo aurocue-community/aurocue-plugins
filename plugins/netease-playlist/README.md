@@ -8,20 +8,20 @@
 - 点「打开登录窗口」在应用内打开网易云登录窗口（扫码或账号密码登录）；回到对话框点「刷新状态」完成登录
 - 登录后可列出账号下远程歌单，预览并同步为本地歌单；匹配不到的曲目进入宿主统一的「待寻找」流程
 - 只搬运曲目元数据（标题、歌手、专辑、封面、时长、歌曲 ID）；不读取音频地址、不下载音频、不绕过会员/VIP/付费/DRM 限制
-- 登录 Cookie 只保存在本机加密存储（宿主密钥存储），不写入 SQLite、日志或前端
+- 登录窗口与会话 Cookie 由宿主按 `permissions.browser` 网站白名单统一管理并加密保存在本机；插件不接触 Cookie，不写入 SQLite、日志或前端
 
 ## 权限说明
 
 | 权限 | 说明 |
 |---|---|
 | 网络白名单 | `music.163.com`、`*.music.163.com` |
-| KV | 需要（保存一次性扫码 `unikey`） |
-| 密钥 | `session_cookie`（本机加密存储） |
+| 内置浏览器网站 | `music.163.com`、`*.music.163.com`（登录窗口与会话 Cookie 由宿主管理，插件不接触 Cookie） |
+| KV / 密钥 | 不需要 |
 | 播放 / 下载 | 不需要（已关闭） |
 
 ## 安装与登录
 
-1. 从 [Release v1.3.0](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.3.0/netease-playlist.aurora-plugin) 下载 `netease-playlist.aurora-plugin`。
+1. 从 [Release v1.5.0](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.5.0/netease-playlist.aurora-plugin) 下载 `netease-playlist.aurora-plugin`（需要 Aurocue 0.4.1+）。
 2. 在 Aurocue **插件中心 → 导入插件包** 核对权限与公钥指纹（`sha256:333b1599adfd97abe87485e39dab43931f29a9a0e1d04e19113ca87669ce21b8`），确认安装并启用。默认 API 地址为 `https://music.163.com`；插件配置里的 `API 地址（高级）` 仅用于镜像/调试，网络白名单仍只允许 `music.163.com`。
 3. 音乐库 → 歌单 →「从插件同步…」→ 点「打开登录窗口」，应用内会弹出网易云登录窗口。
 4. 在窗口里完成登录（扫码或账号密码）；回到 Aurocue 对话框点「刷新状态」。
@@ -31,5 +31,5 @@
 
 - 本插件由社区成员匿名维护，与网易云音乐及 Aurocue 官方均无隶属、合作或背书关系。
 - 只同步用户自己账号的歌单元数据；接口来自网易云音乐网页端非开放接口，可能改版、风控或失效，社区不保证长期可用。
-- 扫码登录态保存在本机加密存储；如果登录失效，请重新打开登录窗口扫码。
+- 登录态由宿主浏览器会话加密保存在本机；如果登录失效，请重新打开登录窗口登录。
 - 不读取或保存任何音频文件、音频直链或 VIP/付费内容。

@@ -10,8 +10,6 @@ extern "ExtismHost" {
     fn aurora_call(input: String) -> String;
 }
 
-const COOKIE_SECRET_KEY: &str = "session_cookie";
-
 fn call_raw(api: &str, params: Value) -> Result<Value, String> {
     let request = json!({ "api": api, "params": params }).to_string();
     let response = unsafe { aurora_call(request) }.map_err(|error| error.to_string())?;
@@ -69,52 +67,36 @@ fn percent_encode(raw: &str) -> String {
     out
 }
 
-fn stored_cookie() -> Option<String> {
-    call_host("secret.get", json!({ "key": COOKIE_SECRET_KEY }))
-        .ok()
-        .and_then(|value| value.as_str().map(str::to_string))
-        .filter(|value| !value.trim().is_empty())
-}
-
-fn save_cookie(cookie: &str) {
-    let _ = call_host(
-        "secret.set",
-        json!({ "key": COOKIE_SECRET_KEY, "value": cookie }),
-    );
-}
-
-fn delete_cookie() {
-    let _ = call_host("secret.delete", json!({ "key": COOKIE_SECRET_KEY }));
-}
-
-fn api_get(url: &str, cookie: Option<&str>) -> Result<Value, String> {
-    let mut headers = json!({
+fn api_get(url: &str) -> Result<Value, String> {
+    let headers = json!({
         "Referer": "https://music.163.com/",
         "Accept": "application/json",
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     });
-    if let Some(cookie) = cookie {
-        headers["Cookie"] = Value::String(cookie.to_string());
-    }
     let response = call_host(
         "http.request",
         json!({ "method": "GET", "url": url, "headers": headers, "timeoutMs": 4000 }),
     )?;
     let status = response.get("status").and_then(Value::as_u64).unwrap_or(0);
+    let body = response.get("body").and_then(Value::as_str).unwrap_or("");
+    // 未登录时接口常返回非 2xx JSON（例如 401 + code=301），按 JSON 解析后交给调用方判断登录态。
+    if let Ok(parsed) = serde_json::from_str::<Value>(body) {
+        if (200..300).contains(&status) || parsed.get("code").is_some() {
+            return Ok(parsed);
+        }
+    }
     if !(200..300).contains(&status) {
         return Err(format!("netease_http_error: 网易云接口返回 HTTP {status}"));
     }
-    let body = response.get("body").and_then(Value::as_str).unwrap_or("{}");
     serde_json::from_str::<Value>(body)
         .map_err(|_| "netease_parse_error: 网易云响应不是合法 JSON".to_string())
 }
 
-fn api_post_form(url: &str, cookie: &str, body: &str) -> Result<Value, String> {
+fn api_post_form(url: &str, body: &str) -> Result<Value, String> {
     let headers = json!({
         "Referer": "https://music.163.com/",
         "Accept": "application/json",
         "Content-Type": "application/x-www-form-urlencoded",
-        "Cookie": cookie,
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     });
     let response = call_host(
@@ -122,16 +104,21 @@ fn api_post_form(url: &str, cookie: &str, body: &str) -> Result<Value, String> {
         json!({ "method": "POST", "url": url, "headers": headers, "body": body, "timeoutMs": 4000 }),
     )?;
     let status = response.get("status").and_then(Value::as_u64).unwrap_or(0);
+    let response_body = response.get("body").and_then(Value::as_str).unwrap_or("");
+    if let Ok(parsed) = serde_json::from_str::<Value>(response_body) {
+        if (200..300).contains(&status) || parsed.get("code").is_some() {
+            return Ok(parsed);
+        }
+    }
     if !(200..300).contains(&status) {
         return Err(format!("netease_http_error: 网易云接口返回 HTTP {status}"));
     }
-    let response_body = response.get("body").and_then(Value::as_str).unwrap_or("{}");
     serde_json::from_str::<Value>(response_body)
         .map_err(|_| "netease_parse_error: 网易云响应不是合法 JSON".to_string())
 }
 
-fn fetch_account(cookie: &str) -> Result<Option<(String, String)>, String> {
-    let value = api_get(&format!("{}/api/nuser/account/get", api_base()), Some(cookie))?;
+fn fetch_account() -> Result<Option<(String, String)>, String> {
+    let value = api_get(&format!("{}/api/nuser/account/get", api_base()))?;
     let code = value.get("code").and_then(Value::as_u64).unwrap_or(200);
     if code != 200 {
         return Ok(None);
@@ -183,74 +170,45 @@ pub fn open_auth(_input: String) -> FnResult<String> {
         "log.write",
         json!({
             "level": "info",
-            "message": "已打开网易云登录窗口；在窗口里登录后点「刷新状态」"
+            "message": "已打开网易云浏览器窗口；在窗口里登录后点「刷新状态」"
         }),
     );
     Ok(json!({ "loginUrl": "https://music.163.com/" }).to_string())
 }
 
-/// 宿主从应用内登录窗口读取的 Cookie（仅当插件被用户点击登录窗口登录后由宿主调用）。
-/// 只接受包含 MUSIC_U 的登录态，并保存到宿主本机加密存储；不写日志。
-#[plugin_fn]
-pub fn import_cookie(input: String) -> FnResult<String> {
-    let request = parse_input(&input).map_err(plugin_error)?;
-    let cookie = request
-        .get("cookie")
-        .and_then(Value::as_str)
-        .unwrap_or("")
-        .trim();
-    if cookie.is_empty() || !cookie.contains("MUSIC_U=") || cookie.len() > 8192 {
-        return Ok("{}".into());
-    }
-    save_cookie(cookie);
-    let _ = call_host("kv.delete", json!({ "key": "qr_unikey" }));
-    Ok("{}".into())
-}
-
 #[plugin_fn]
 pub fn auth_status(_input: String) -> FnResult<String> {
-    if let Some(cookie) = stored_cookie() {
-        match fetch_account(&cookie) {
-            Ok(Some((_uid, nickname))) => {
-                return Ok(json!({
-                    "loggedIn": true,
-                    "accountName": if nickname.is_empty() { "已登录网易云".to_string() } else { nickname },
-                    "message": null
-                })
-                .to_string());
-            }
-            Ok(None) => {
-                delete_cookie();
-            }
-            Err(error) => {
-                return Ok(json!({
-                    "loggedIn": false,
-                    "message": message_without_code(&error)
-                })
-                .to_string());
-            }
-        }
+    match fetch_account() {
+        Ok(Some((_uid, nickname))) => Ok(json!({
+            "loggedIn": true,
+            "accountName": if nickname.is_empty() { "已登录网易云".to_string() } else { nickname },
+            "message": null
+        })
+        .to_string()),
+        Ok(None) => Ok(json!({
+            "loggedIn": false,
+            "message": "点击「打开登录窗口」，在窗口里登录网易云后点「刷新状态」"
+        })
+        .to_string()),
+        Err(error) => Ok(json!({
+            "loggedIn": false,
+            "message": message_without_code(&error)
+        })
+        .to_string()),
     }
-    Ok(json!({
-        "loggedIn": false,
-        "message": "点击「打开登录窗口」，在窗口里登录网易云后点「刷新状态」"
-    })
-    .to_string())
 }
 
 #[plugin_fn]
 pub fn list_playlists(_input: String) -> FnResult<String> {
-    let cookie = stored_cookie()
-        .ok_or_else(|| plugin_error("auth_required: 请先打开登录窗口并完成网易云登录"))?;
     let (uid, _nickname) =
-        fetch_account(&cookie).map_err(|error| plugin_error(message_without_code(&error)))?
-        .ok_or_else(|| plugin_error("auth_required: 登录态已失效，请重新打开登录窗口登录"))?;
+        fetch_account().map_err(|error| plugin_error(message_without_code(&error)))?
+        .ok_or_else(|| plugin_error("auth_required: 请先打开登录窗口并完成网易云登录"))?;
     let url = format!(
         "{}/api/user/playlist?uid={}&limit=1000&offset=0",
         api_base(),
         percent_encode(&uid)
     );
-    let value = api_get(&url, Some(&cookie))
+    let value = api_get(&url)
         .map_err(|error| plugin_error(message_without_code(&error)))?;
     let playlists = value
         .get("playlist")
@@ -350,7 +308,7 @@ fn parse_song(song: &Value) -> Option<Value> {
     }))
 }
 
-fn fetch_songs_by_ids(cookie: &str, ids: &[String]) -> Result<Vec<Value>, String> {
+fn fetch_songs_by_ids(ids: &[String]) -> Result<Vec<Value>, String> {
     let mut entries = Vec::new();
     for chunk in ids.chunks(300) {
         let ids_json = format!(
@@ -363,7 +321,7 @@ fn fetch_songs_by_ids(cookie: &str, ids: &[String]) -> Result<Vec<Value>, String
         );
         let body = format!("c={}", percent_encode(&ids_json));
         let url = format!("{}/api/v3/song/detail", api_base());
-        let value = api_post_form(&url, cookie, &body)?;
+        let value = api_post_form(&url, &body)?;
         for song in value
             .get("songs")
             .and_then(Value::as_array)
@@ -390,14 +348,12 @@ pub fn fetch_playlist(input: String) -> FnResult<String> {
     if playlist_id.is_empty() || !playlist_id.chars().all(|ch| ch.is_ascii_digit()) {
         return Err(plugin_error("invalid_contract: 远程歌单 ID 不合法"));
     }
-    let cookie = stored_cookie()
-        .ok_or_else(|| plugin_error("auth_required: 请先完成网易云扫码登录"))?;
     let url = format!(
         "{}/api/v6/playlist/detail?id={}",
         api_base(),
         percent_encode(&playlist_id)
     );
-    let value = api_get(&url, Some(&cookie)).map_err(|error| plugin_error(message_without_code(&error)))?;
+    let value = api_get(&url).map_err(|error| plugin_error(message_without_code(&error)))?;
     let playlist = value
         .get("playlist")
         .or_else(|| value.get("result"))
@@ -426,7 +382,7 @@ pub fn fetch_playlist(input: String) -> FnResult<String> {
         })
         .unwrap_or_default();
     if !track_ids.is_empty() {
-        entries = fetch_songs_by_ids(&cookie, &track_ids)
+        entries = fetch_songs_by_ids(&track_ids)
             .map_err(|error| plugin_error(message_without_code(&error)))?;
     }
     if entries.is_empty() {

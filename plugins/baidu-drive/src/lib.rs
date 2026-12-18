@@ -1,12 +1,11 @@
 //! 社区第三方百度网盘云盘插件（非官方）。
-//! 用户通过宿主打开的应用内登录窗口登录百度网盘；宿主按权限白名单把登录 Cookie
-//! 交给插件保存到本机加密存储，插件用页面对应接口列出目录、同步音频并解析播放直链。
+//! 用户在宿主管理的应用内浏览器窗口登录百度网盘；宿主按 `permissions.browser` 网站白名单
+//! 管理登录 Cookie 并自动为白名单内请求附加会话，插件不接触 Cookie。
 #![no_main]
 
 use extism_pdk::*;
 use serde_json::{json, Value};
 
-const COOKIE_SECRET_KEY: &str = "session_cookie";
 const PAGE_SIZE: u32 = 100;
 const MAX_DEPTH: u32 = 20;
 const MAX_REQUESTS_PER_CALL: usize = 4;
@@ -44,25 +43,6 @@ fn call_host(api: &str, params: Value) -> Result<Value, String> {
 fn parse_input(input: &str) -> Result<Value, WithReturnCode<Error>> {
     serde_json::from_str::<Value>(if input.trim().is_empty() { "{}" } else { input })
         .map_err(|_| WithReturnCode::new(Error::msg("输入必须是 JSON"), -1))
-}
-
-fn stored_cookie() -> Option<String> {
-    call_host("secret.get", json!({ "key": COOKIE_SECRET_KEY }))
-        .ok()
-        .and_then(|value| value.as_str().map(str::to_string))
-        .map(|value| value.trim().to_string())
-        .filter(|value| !value.is_empty())
-}
-
-fn save_cookie(cookie: &str) {
-    let _ = call_host(
-        "secret.set",
-        json!({ "key": COOKIE_SECRET_KEY, "value": cookie }),
-    );
-}
-
-fn delete_cookie() {
-    let _ = call_host("secret.delete", json!({ "key": COOKIE_SECRET_KEY }));
 }
 
 fn log(level: &str, message: &str) {
@@ -279,10 +259,9 @@ fn album_or_parent(album: &str, path: &str) -> String {
         .to_string()
 }
 
-fn api_get(cookie: &str, path: &str) -> Result<Value, String> {
+fn api_get(path: &str) -> Result<Value, String> {
     let url = format!("https://pan.baidu.com{path}");
     let headers = json!({
-        "Cookie": cookie,
         "User-Agent": UA,
         "Referer": "https://pan.baidu.com/disk/main",
         "Accept": "application/json, text/plain, */*",
@@ -314,26 +293,16 @@ fn api_get(cookie: &str, path: &str) -> Result<Value, String> {
     Ok(parsed)
 }
 
-fn template_vars(cookie: &str, fields: &str) -> Result<Value, String> {
+fn template_vars(fields: &str) -> Result<Value, String> {
     let fields = percent_encode(fields);
-    let parsed = api_get(
-        cookie,
-        &format!(
-            "/api/gettemplatevariable?fields={fields}&app_id=250528&web=1&clienttype=0"
-        ),
-    )?;
+    let parsed = api_get(&format!(
+        "/api/gettemplatevariable?fields={fields}&app_id=250528&web=1&clienttype=0"
+    ))?;
     Ok(parsed.get("result").cloned().unwrap_or(Value::Null))
 }
 
-fn auth_status_value(cookie: Option<&str>) -> Value {
-    let Some(cookie) = cookie.filter(|value| !value.is_empty()) else {
-        return json!({
-            "loggedIn": false,
-            "accountName": null,
-            "message": "请先打开百度网盘登录窗口登录，登录后点刷新状态"
-        });
-    };
-    match template_vars(cookie, r#"["bdstoken","username"]"#) {
+fn auth_status_value() -> Value {
+    match template_vars(r#"["bdstoken","username"]"#) {
         Ok(result) => {
             let username = text_field(&result, "username").trim().to_string();
             let bdstoken = text_field(&result, "bdstoken").trim();
@@ -347,22 +316,28 @@ fn auth_status_value(cookie: Option<&str>) -> Value {
                 json!({
                     "loggedIn": false,
                     "accountName": null,
-                    "message": "登录状态已失效，请在登录窗口重新登录百度网盘"
+                    "message": "请先打开百度网盘登录窗口登录，登录后点刷新状态"
                 })
             }
         }
-        Err(error) => json!({
-            "loggedIn": false,
-            "accountName": null,
-            "message": error.split_once(": ").map(|(_, m)| m).unwrap_or(&error)
-        }),
+        Err(error) => {
+            let message = if error.starts_with("auth_required:") || error.contains("HTTP 3") || error.contains("HTTP 4") {
+                "请先打开百度网盘登录窗口登录，登录后点刷新状态".to_string()
+            } else {
+                error.split_once(": ").map(|(_, m)| m).unwrap_or(&error).to_string()
+            };
+            json!({
+                "loggedIn": false,
+                "accountName": null,
+                "message": message
+            })
+        }
     }
 }
 
-fn list_page(cookie: &str, dir: &str, page: u32) -> Result<Vec<Value>, String> {
+fn list_page(dir: &str, page: u32) -> Result<Vec<Value>, String> {
     let dir = normalize_dir(dir);
     let parsed = api_get(
-        cookie,
         &format!(
             "/api/list?dir={}&order=name&desc=0&num={PAGE_SIZE}&page={page}&clienttype=0&app_id=250528&web=1",
             percent_encode(&dir)
@@ -447,36 +422,17 @@ pub fn health(_input: String) -> FnResult<String> {
 
 #[plugin_fn]
 pub fn open_auth(_input: String) -> FnResult<String> {
-    log("info", "已打开百度网盘登录窗口；登录后点「刷新状态」同步登录态");
+    log("info", "已打开百度网盘浏览器窗口；登录后点「刷新状态」");
     Ok(json!({ "loginUrl": "https://pan.baidu.com/disk/main" }).to_string())
-}
-
-/// 宿主从应用内登录窗口按网络白名单读取 Cookie 后调用；仅保存登录态到本机加密存储。
-#[plugin_fn]
-pub fn import_cookie(input: String) -> FnResult<String> {
-    let request = parse_input(&input)?;
-    let cookie = request
-        .get("cookie")
-        .and_then(Value::as_str)
-        .unwrap_or("")
-        .trim();
-    if cookie.is_empty() || cookie.len() > 16 * 1024 || !cookie.contains("BDUSS=") {
-        return Ok("{}".into());
-    }
-    save_cookie(cookie);
-    log("info", "已同步百度网盘登录态到本机加密存储");
-    Ok("{}".into())
 }
 
 #[plugin_fn]
 pub fn auth_status(_input: String) -> FnResult<String> {
-    let cookie = stored_cookie();
-    Ok(auth_status_value(cookie.as_deref()).to_string())
+    Ok(auth_status_value().to_string())
 }
 
 #[plugin_fn]
 pub fn disconnect(_input: String) -> FnResult<String> {
-    delete_cookie();
     log("info", "已断开百度网盘登录态");
     Ok("{}".into())
 }
@@ -496,8 +452,6 @@ pub fn list_roots(_input: String) -> FnResult<String> {
 #[plugin_fn]
 pub fn scan_audio(input: String) -> FnResult<String> {
     let request = parse_input(&input)?;
-    let cookie = stored_cookie()
-        .ok_or_else(|| WithReturnCode::new(Error::msg("auth_required: 请先打开登录窗口登录百度网盘"), -1))?;
     let mut queue: std::collections::VecDeque<(String, u32, u32)> = std::collections::VecDeque::new();
     if let Some(cursor) = request.get("cursor").and_then(Value::as_str) {
         if !cursor.trim().is_empty() {
@@ -548,7 +502,7 @@ pub fn scan_audio(input: String) -> FnResult<String> {
             break;
         };
         requests += 1;
-        let list = match list_page(&cookie, &dir, page) {
+        let list = match list_page(&dir, page) {
             Ok(list) => list,
             Err(error) => {
                 if error.contains("http_rate_limited") || error.contains("请求过于频繁") {
@@ -636,9 +590,7 @@ pub fn resolve_stream(input: String) -> FnResult<String> {
     if remote_id.is_empty() || remote_id.len() > 64 {
         return Err(WithReturnCode::new(Error::msg("invalid_argument: 缺少合法的百度文件 ID"), -1));
     }
-    let cookie = stored_cookie()
-        .ok_or_else(|| WithReturnCode::new(Error::msg("auth_required: 请先打开登录窗口登录百度网盘"), -1))?;
-    let vars = template_vars(&cookie, r#"["sign1","sign3","timestamp","bdstoken"]"#)
+    let vars = template_vars(r#"["sign1","sign3","timestamp","bdstoken"]"#)
         .map_err(|error| WithReturnCode::new(Error::msg(error), -1))?;
     let sign1 = value_text(&vars, "sign1");
     let sign3 = value_text(&vars, "sign3");
@@ -666,7 +618,7 @@ pub fn resolve_stream(input: String) -> FnResult<String> {
     if !bdstoken.trim().is_empty() {
         path.push_str(&format!("&bdstoken={}", percent_encode(bdstoken.trim())));
     }
-    let response = api_get(&cookie, &path).map_err(|error| WithReturnCode::new(Error::msg(error), -1))?;
+    let response = api_get(&path).map_err(|error| WithReturnCode::new(Error::msg(error), -1))?;
     let data = if response
         .pointer("/data/dlink")
         .is_some()
@@ -695,8 +647,7 @@ pub fn resolve_stream(input: String) -> FnResult<String> {
         "url": dlink,
         "headers": [
             ["User-Agent", UA],
-            ["Referer", "https://pan.baidu.com/"],
-            ["Cookie", cookie]
+            ["Referer", "https://pan.baidu.com/"]
         ],
         "filename": Value::Null,
         "size": Value::Null

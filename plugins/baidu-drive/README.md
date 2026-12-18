@@ -5,7 +5,7 @@
 ## 功能
 
 - 插件中心点击「打开登录窗口」，在弹出的应用内浏览器窗口里扫码/账号登录百度网盘，无需申请开放平台 API 应用、无需填写 AppKey / Secret。
-- 回到云盘页点「刷新状态」，宿主会把登录窗口里百度域名白名单内的 Cookie 交给插件保存到本机加密存储，并验证登录态。
+- 回到云盘页点「刷新状态」，宿主会按插件声明的浏览器网站白名单管理登录窗口 Cookie（加密保存在本机），并自动为白名单内请求附加会话；插件不接触 Cookie。
 - 「添加当前目录」默认添加 `/`（整个网盘）；可先在插件中心把「同步目录」改成例如 `/音乐`，再添加当前目录。
 - 同步只把远程路径与文件元数据写入曲库；播放/下载时由插件解析百度下载直链，宿主校验后经本地缓存与下载队列处理。
 - 支持常见音频格式（flac / mp3 / m4a / aac / wav / aiff / alac / ape / ogg / opus / wma / dsf / dff）；暂不支持 CUE 分轨。
@@ -14,14 +14,14 @@
 
 | 权限 | 说明 |
 |---|---|
-| 网络白名单 | `pan.baidu.com`、`*.baidu.com`、`*.baidupcs.com`、`*.bcebos.com`、`*.bdurl.net` |
-| 密钥 | `session_cookie`（登录 Cookie 仅保存在本机加密存储，不写日志、不返回前端、不外传） |
-| 播放解析 / 下载 | 允许返回受控 `StreamSpec` 给宿主播放缓存/下载管线 |
-| KV | 不需要 |
+| 网络白名单 | `pan.baidu.com`、`baidu.com`、`*.baidu.com`、`*.baidupcs.com`、`*.bcebos.com`、`*.bdurl.net` |
+| 内置浏览器网站 | 同上网址（登录窗口、会话 Cookie、带 Cookie 的请求统一由宿主这一项权限管理；插件不接触 Cookie） |
+| 播放解析 / 下载 | 允许返回受控 `StreamSpec` 给宿主播放缓存/下载管线（Cookie 由宿主注入） |
+| 密钥 / KV | 不需要 |
 
 ## 安装
 
-1. 从 [Release v1.4.0](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.4.0/baidu-drive.aurora-plugin) 下载 `baidu-drive.aurora-plugin`（需要 Aurocue 0.4.1+）。
+1. 从 [Release v1.5.0](https://github.com/aurocue-community/aurocue-plugins/releases/download/v1.5.0/baidu-drive.aurora-plugin) 下载 `baidu-drive.aurora-plugin`（需要 Aurocue 0.4.1+）。
 2. 在 Aurocue 插件中心核对来源（第三方未验证）、公钥指纹与权限后安装并启用。
 3. 打开云盘页确认出现「百度网盘音乐（社区）」，点「打开登录窗口」登录百度网盘，登录后点「刷新状态」。
 4. 在插件中心配置同步目录（可选，默认 `/`），回到云盘页「添加当前目录」并「同步全部」。
@@ -30,5 +30,5 @@
 ## 合规与限制
 
 - 只读取当前登录账号自己网盘里可访问的文件；请确保你拥有相应使用权，并遵守百度网盘服务条款与当地版权法规。
-- 不绕过会员、限速、付费内容或 DRM；不读取或上传账号密码明文，登录只在应用内窗口完成。
+- 不绕过会员、限速、付费内容或 DRM；不读取或上传账号密码明文，登录只在应用内浏览器窗口完成，Cookie 由宿主管理。
 - 百度网页接口或页面登录流程变更可能导致失效，需要更新插件版本；服务可用性不保证长期有效。
